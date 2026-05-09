@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Schmetterlinge</title>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="butterfly-data.js"></script>
+<script type="text/babel" src="butterfly-svg.jsx"></script>
+<script type="text/babel" src="screen-galerie.jsx"></script>
+<script type="text/babel" src="screen-quiz.jsx"></script>
+<script type="text/babel" src="screen-info.jsx"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, sans-serif; background: #F2F2F7; color: #1C1C1E; overscroll-behavior: none; }
+  html, body, #root { height: 100%; }
+  ::-webkit-scrollbar { display: none; }
+  input, select, button, textarea { font-family: inherit; }
+  @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .screen-enter { animation: fadeSlideIn 0.25s ease; }
+</style>
+
+<template id="__bundler_thumbnail" data-bg-color="#F2F2F7">
+  <svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg">
+    <rect width="240" height="180" fill="#F2F2F7"/>
+    <ellipse cx="120" cy="97" rx="4" ry="26" fill="#111"/>
+    <path d="M117,92 C104,74 68,38 26,52 C11,63 18,91 50,99 C78,106 108,95 117,92Z" fill="#C84B00"/>
+    <path d="M123,92 C136,74 172,38 214,52 C229,63 222,91 190,99 C162,106 132,95 123,92Z" fill="#C84B00"/>
+    <path d="M116,98 C98,110 50,116 42,136 C36,152 62,160 90,150 C112,142 116,110 116,98Z" fill="#B83A00"/>
+    <path d="M124,98 C142,110 190,116 198,136 C204,152 178,160 150,150 C128,142 124,110 124,98Z" fill="#B83A00"/>
+  </svg>
+</template>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+const NAV_ITEMS = [
+  { id: 'home',     label: 'Start',    icon: '🏠' },
+  { id: 'galerie',  label: 'Falter',   icon: '🦋' },
+  { id: 'quiz',     label: 'Quiz',     icon: '🧠' },
+  { id: 'kalender', label: 'Kalender', icon: '📅' },
+  { id: 'tipps',    label: 'Tipps',    icon: '🌿' },
+];
+
+// ─── HOME ──────────────────────────────────────────────────────────────────
+const HOME_HIGHLIGHTS = [
+  { id: 'schwalbenschwanz',    fact: 'Grösster Falter der Schweiz' },
+  { id: 'distelfalter',        fact: 'Fliegt 4000 km aus Afrika' },
+  { id: 'tagpfauenauge',       fact: 'Überwintert als Falter' },
+  { id: 'zitronenfalter',      fact: 'Erster Bote des Frühlings' },
+  { id: 'hauhechel-blaeuling', fact: 'Strahlend blau wie der Himmel' },
+  { id: 'landkaertchen',       fact: 'Zwei völlig verschiedene Generationen' },
+];
+
+function Home({ onNavigate, kidsMode }) {
+  const [featIdx, setFeatIdx] = React.useState(0);
+  React.useEffect(() => {
+    const t = setInterval(() => setFeatIdx(i => (i + 1) % HOME_HIGHLIGHTS.length), 4000);
+    return () => clearInterval(t);
+  }, []);
+
+  const feat = HOME_HIGHLIGHTS[featIdx];
+  const b = window.BUTTERFLIES.find(x => x.id === feat.id);
+
+  return (
+    <div style={{ background: '#F2F2F7', minHeight: '100%' }}>
+      {/* Hero */}
+      <div style={{ background: `linear-gradient(160deg, ${b.color1}, ${b.color2})`, padding: '28px 24px 32px', position: 'relative', overflow: 'hidden' }}>
+        {/* Kids badge */}
+        {kidsMode && (
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(255,255,255,0.25)', borderRadius: 100, padding: '4px 12px', marginBottom: 12, fontSize: 13, color: '#FFF', fontWeight: 600 }}>
+            ⭐ Kindermodus aktiv
+          </div>
+        )}
+        <h1 style={{ color: b.textColor, fontSize: kidsMode ? 36 : 32, fontWeight: 800, lineHeight: 1.1, marginBottom: 6 }}>
+          Schmetterlinge
+        </h1>
+        <p style={{ color: b.textColor, opacity: 0.85, fontSize: kidsMode ? 18 : 16, marginBottom: 24, lineHeight: 1.4 }}>
+          {kidsMode ? '16 wunderschöne Falter entdecken 🦋' : '16 einheimische Falter · Entdecken, lernen, schützen'}
+        </p>
+        {/* Featured butterfly */}
+        <div key={feat.id} style={{ background: 'rgba(255,255,255,0.15)', borderRadius: 20, padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 16, backdropFilter: 'blur(8px)', animation: 'fadeIn 0.5s ease', cursor: 'pointer' }}
+          onClick={() => onNavigate('galerie')}>
+          <div style={{ width: 80, height: 60, flexShrink: 0 }}>
+            <ButterflyIllustration id={b.id} />
+          </div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontSize: 11, color: b.textColor, opacity: 0.75, fontWeight: 600, marginBottom: 2, textTransform: 'uppercase', letterSpacing: 0.5 }}>Falter des Tages</div>
+            <div style={{ fontSize: kidsMode ? 18 : 16, fontWeight: 700, color: b.textColor, marginBottom: 2 }}>{b.name}</div>
+            <div style={{ fontSize: kidsMode ? 14 : 12, color: b.textColor, opacity: 0.8 }}>{feat.fact}</div>
+          </div>
+          <div style={{ color: b.textColor, opacity: 0.6, fontSize: 20 }}>›</div>
+        </div>
+        {/* Dots */}
+        <div style={{ display: 'flex', gap: 6, justifyContent: 'center', marginTop: 14 }}>
+          {HOME_HIGHLIGHTS.map((_, i) => (
+            <div key={i} onClick={() => setFeatIdx(i)} style={{ width: i === featIdx ? 20 : 6, height: 6, borderRadius: 100, background: 'rgba(255,255,255,' + (i === featIdx ? '0.95' : '0.4') + ')', transition: 'all 0.3s', cursor: 'pointer' }} />
+          ))}
+        </div>
+      </div>
+
+      {/* Quick nav cards */}
+      <div style={{ padding: '20px 20px 0' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 20 }}>
+          {[
+            { id: 'galerie',  icon: '🦋', title: kidsMode ? 'Alle Falter' : 'Galerie', sub: '16 Schmetterlinge', color: '#FF9500' },
+            { id: 'quiz',     icon: '🧠', title: 'Quiz',    sub: kidsMode ? 'Rate mit!' : 'Erkennst du sie?', color: '#007AFF' },
+            { id: 'kalender', icon: '📅', title: 'Kalender', sub: 'Wer fliegt wann?', color: '#34C759' },
+            { id: 'tipps',    icon: '🌿', title: 'Schützen', sub: kidsMode ? 'Helf mit!' : 'Tipps für den Garten', color: '#30B0C7' },
+          ].map(card => (
+            <button key={card.id} onClick={() => onNavigate(card.id)} style={{
+              background: '#FFF', border: 'none', borderRadius: 18, padding: '18px 16px',
+              textAlign: 'left', cursor: 'pointer', boxShadow: '0 2px 12px rgba(0,0,0,0.07)',
+              transition: 'transform 0.15s, box-shadow 0.15s'
+            }}
+            onMouseDown={e => e.currentTarget.style.transform = 'scale(0.96)'}
+            onMouseUp={e => e.currentTarget.style.transform = 'scale(1)'}
+            onTouchStart={e => e.currentTarget.style.transform = 'scale(0.96)'}
+            onTouchEnd={e => e.currentTarget.style.transform = 'scale(1)'}
+            >
+              <div style={{ fontSize: 28, marginBottom: 8 }}>{card.icon}</div>
+              <div style={{ fontSize: kidsMode ? 17 : 15, fontWeight: 700, color: '#1C1C1E', marginBottom: 2 }}>{card.title}</div>
+              <div style={{ fontSize: kidsMode ? 13 : 12, color: '#8E8E93' }}>{card.sub}</div>
+            </button>
+          ))}
+        </div>
+
+        {/* Stats bar */}
+        <div style={{ background: '#FFF', borderRadius: 16, padding: '16px 20px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', marginBottom: 16 }}>
+          <div style={{ fontSize: kidsMode ? 14 : 12, fontWeight: 600, color: '#8E8E93', marginBottom: 12 }}>IN DIESER APP</div>
+          <div style={{ display: 'flex', justifyContent: 'space-around', textAlign: 'center' }}>
+            {[
+              { n: '16', label: kidsMode ? 'Falter' : 'Arten' },
+              { n: '8',  label: kidsMode ? 'Quiz-Fragen' : 'Quiz' },
+              { n: '12', label: kidsMode ? 'Monate' : 'Flugmonate' },
+              { n: '8',  label: kidsMode ? 'Tipps' : 'Schutztipps' },
+            ].map(({ n, label }) => (
+              <div key={label}>
+                <div style={{ fontSize: kidsMode ? 26 : 22, fontWeight: 800, color: '#1C1C1E' }}>{n}</div>
+                <div style={{ fontSize: kidsMode ? 12 : 11, color: '#8E8E93', marginTop: 2 }}>{label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Mitmachen CTA */}
+        <button onClick={() => onNavigate('mitmachen')} style={{
+          width: '100%', background: 'linear-gradient(135deg, #0050C8, #4090FF)', border: 'none',
+          borderRadius: 16, padding: '18px 20px', color: '#FFF', textAlign: 'left', cursor: 'pointer',
+          display: 'flex', alignItems: 'center', gap: 14, marginBottom: 20, boxShadow: '0 4px 16px rgba(0,80,200,0.25)'
+        }}>
+          <div style={{ fontSize: 36 }}>🔭</div>
+          <div>
+            <div style={{ fontSize: kidsMode ? 17 : 15, fontWeight: 700, marginBottom: 2 }}>
+              {kidsMode ? 'Du bist Forscher!' : 'Jetzt mitmachen'}
+            </div>
+            <div style={{ fontSize: kidsMode ? 14 : 13, opacity: 0.85 }}>
+              {kidsMode ? 'Trage deine Beobachtungen ein!' : 'Schmetterlinge zählen und der Wissenschaft helfen'}
+            </div>
+          </div>
+          <div style={{ marginLeft: 'auto', fontSize: 20, opacity: 0.7 }}>›</div>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ─── BOTTOM NAV ────────────────────────────────────────────────────────────
+function BottomNav({ active, onChange, kidsMode }) {
+  return (
+    <div style={{
+      position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 100,
+      background: 'rgba(255,255,255,0.92)', backdropFilter: 'blur(20px)',
+      borderTop: '1px solid rgba(0,0,0,0.08)',
+      display: 'flex', paddingBottom: 'env(safe-area-inset-bottom)',
+    }}>
+      {NAV_ITEMS.map(item => {
+        const isActive = active === item.id || (active === 'mitmachen' && item.id === 'tipps');
+        return (
+          <button key={item.id} onClick={() => onChange(item.id)} style={{
+            flex: 1, padding: '8px 4px 10px', border: 'none', background: 'transparent',
+            cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
+            transition: 'opacity 0.15s'
+          }}>
+            <span style={{ fontSize: isActive ? 24 : 22, transition: 'all 0.2s', transform: isActive ? 'scale(1.12)' : 'scale(1)', display: 'block', filter: isActive ? 'none' : 'grayscale(0.3) opacity(0.6)' }}>{item.icon}</span>
+            <span style={{ fontSize: kidsMode ? 11 : 10, fontWeight: isActive ? 700 : 400, color: isActive ? '#1C1C1E' : '#8E8E93', transition: 'all 0.2s' }}>{item.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── KIDS MODE TOGGLE ───────────────────────────────────────────────────────
+function KidsModeToggle({ kidsMode, onChange }) {
+  return (
+    <div style={{
+      position: 'fixed', top: 12, right: 16, zIndex: 200,
+      display: 'flex', alignItems: 'center', gap: 8,
+      background: 'rgba(255,255,255,0.92)', backdropFilter: 'blur(12px)',
+      borderRadius: 100, padding: '6px 12px 6px 8px',
+      boxShadow: '0 2px 12px rgba(0,0,0,0.1)', border: '1px solid rgba(0,0,0,0.06)'
+    }}>
+      <span style={{ fontSize: 18 }}>⭐</span>
+      <span style={{ fontSize: 12, fontWeight: 600, color: '#1C1C1E' }}>Kinder</span>
+      <button onClick={() => onChange(!kidsMode)} style={{
+        width: 38, height: 22, borderRadius: 100, border: 'none', cursor: 'pointer', padding: 2,
+        background: kidsMode ? '#34C759' : '#E5E5EA', transition: 'background 0.25s', position: 'relative', flexShrink: 0
+      }}>
+        <div style={{
+          width: 18, height: 18, borderRadius: 100, background: '#FFF',
+          position: 'absolute', top: 2, left: kidsMode ? 18 : 2,
+          transition: 'left 0.25s', boxShadow: '0 1px 4px rgba(0,0,0,0.2)'
+        }} />
+      </button>
+    </div>
+  );
+}
+
+// ─── TIPPS TAB (wraps Tipps + Mitmachen with sub-nav) ────────────────────────
+function TippsTab({ kidsMode, subScreen, setSubScreen }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      {/* Sub-nav */}
+      <div style={{ background: '#FFF', display: 'flex', borderBottom: '1px solid #E5E5EA', flexShrink: 0 }}>
+        {[{ id: 'tipps', label: '🌿 Tipps' }, { id: 'mitmachen', label: '🔭 Mitmachen' }].map(t => (
+          <button key={t.id} onClick={() => setSubScreen(t.id)} style={{
+            flex: 1, padding: '12px 8px', border: 'none', background: 'transparent', cursor: 'pointer',
+            fontSize: kidsMode ? 16 : 14, fontWeight: subScreen === t.id ? 700 : 400, fontFamily: 'inherit',
+            color: subScreen === t.id ? '#1C1C1E' : '#8E8E93',
+            borderBottom: subScreen === t.id ? '2.5px solid #1C1C1E' : '2.5px solid transparent',
+            transition: 'all 0.2s'
+          }}>{t.label}</button>
+        ))}
+      </div>
+      <div style={{ flex: 1, overflowY: 'auto' }}>
+        {subScreen === 'tipps' ? <Tipps kidsMode={kidsMode} /> : <Mitmachen kidsMode={kidsMode} />}
+      </div>
+    </div>
+  );
+}
+
+// ─── APP ───────────────────────────────────────────────────────────────────
+function App() {
+  const [screen, setScreen] = React.useState('home');
+  const [subScreen, setSubScreen] = React.useState('tipps');
+  const [kidsMode, setKidsMode] = React.useState(() => JSON.parse(localStorage.getItem('bf_kids') || 'false'));
+  const [selectedButterfly, setSelectedButterfly] = React.useState(null);
+  const [screenKey, setScreenKey] = React.useState(0);
+
+  React.useEffect(() => { localStorage.setItem('bf_kids', JSON.stringify(kidsMode)); }, [kidsMode]);
+
+  function navigate(id) {
+    setSelectedButterfly(null);
+    setScreen(id);
+    setScreenKey(k => k + 1);
+    if (id === 'mitmachen') { setScreen('tipps'); setSubScreen('mitmachen'); }
+    else if (id === 'tipps') setSubScreen('tipps');
+  }
+
+  function openButterfly(b) { setSelectedButterfly(b); }
+  function closeButterfly() { setSelectedButterfly(null); }
+
+  const navId = screen === 'tipps' ? 'tipps' : screen;
+
+  return (
+    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', maxWidth: 520, margin: '0 auto', position: 'relative', boxShadow: '0 0 60px rgba(0,0,0,0.08)' }}>
+      <KidsModeToggle kidsMode={kidsMode} onChange={setKidsMode} />
+
+      {/* Main content area */}
+      <div style={{ flex: 1, overflowY: 'auto', paddingBottom: 64, paddingTop: screen === 'galerie' || screen === 'quiz' ? 0 : 50 }}
+           className="screen-enter" key={screenKey}>
+
+        {selectedButterfly ? (
+          <ButterflyDetail butterfly={selectedButterfly} onBack={closeButterfly} kidsMode={kidsMode} />
+        ) : (
+          <>
+            {screen === 'home'     && <Home onNavigate={navigate} kidsMode={kidsMode} />}
+            {screen === 'galerie'  && (
+              <div style={{ paddingTop: 50 }}>
+                <Galerie onSelect={openButterfly} kidsMode={kidsMode} />
+              </div>
+            )}
+            {screen === 'quiz'     && (
+              <div style={{ paddingTop: 50 }}>
+                <Quiz kidsMode={kidsMode} />
+              </div>
+            )}
+            {screen === 'kalender' && <Kalender onSelectButterfly={b => { openButterfly(b); }} kidsMode={kidsMode} />}
+            {screen === 'tipps'    && <TippsTab kidsMode={kidsMode} subScreen={subScreen} setSubScreen={setSubScreen} />}
+          </>
+        )}
+      </div>
+
+      <BottomNav active={navId} onChange={navigate} kidsMode={kidsMode} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
